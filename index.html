@@ -450,8 +450,8 @@ function cardio(eq,f,lv,time){const[,wk,rs]=f,N=NM[eq],out=[],R=Math.round(rs*(l
 function lifts(names,lv,time){const w=40+5*lv,r=lv<0?25:20,bt=lv>0?75:90,n=names.length,rt=n*w+(n-1)*r,k=Math.floor((time+bt)/(rt+bt));
   return k>0?circuit(k,names.map(x=>[x,CUE[x]]),w,r,bt,'Round'):[]}
 function build(d,m,salt){
-  const T0=m*60,wd=d.getDay(),[lv,note]=level(d),alt=salt%2===1,wk=wd%6>0,MN={row:'Rower',bike:'Recumbent bike',tread:'Treadmill'};
-  const eq=!wk?'tread':[0,'row','bike','row','bike','row'][wd],N=NM[eq],wu=m>=45?300:210,cd=m>=45?240:150,main=T0-wu-cd;
+  const T0=m*60+540,wd=d.getDay(),[lv,note]=level(d),alt=salt%2===1,wk=wd%6>0,MN={row:'Rower',bike:'Recumbent bike',tread:'Treadmill'};
+  const eq=!wk?'tread':(wd===2||wd===4)?(T.set&&T.set.tt==='row'?'row':'bike'):[0,'row','bike','row','bike','row'][wd],N=NM[eq],wu=300,cd=240,main=m*60;
   const fin=(names,time)=>{const w=45+5*lv,r=15,bt=30,n=names.length,rt=n*w+(n-1)*r,k=Math.floor((time+bt)/(rt+bt));return k>0?circuit(k,names.map(x=>[x,CUE[x]||'Smooth and controlled']),w,r,bt,'Round'):[]};
   const ST='Hard but conversational, hold a steady split';
   let segs=[S(N[2],wu,'warm','Easy start, build to a steady pace')],title,used=0,gear=MN[eq],cool=N[4];
@@ -460,8 +460,12 @@ function build(d,m,salt){
     if(sat){f=alt?FM.tread[1]:FM.tread[0];c=cardio('tread',f,lv,main-ft);const g=main-ft-sum(c);if(g>=45)c.push(S(N[3],g,'steady',TW));title=f[0]}
     else{c=[S(N[3],main-ft,'steady',TW)];title='Steady incline walk'}
     const x=fin(alt?B:A,ft);segs=segs.concat(c,x);used=sum(c)+sum(x);title+=' + dumbbell circuit';cool='Stretch';gear='Treadmill and dumbbells'}
+  else if(wd===2||wd===4){let c,f;
+    if(alt){f=eq==='row'?FM.row[0]:(wd===2?FM.bike[0]:FM.bike[2]);c=cardio(eq,f,lv,main);const g=main-sum(c);if(g>=45)c.push(S(N[3],g,'steady',eq==='row'?ST:'Moderate pace, you can still talk'));title=f[0]}
+    else{const nb=Math.max(1,Math.round(main/720)),bl=Math.floor(main/nb);c=[];for(let j=1;j<=nb;j++)c.push(S(N[3],j===nb?main-bl*(nb-1):bl,'steady',eq==='row'?ST:'Moderate pace, you can still talk','Block '+j+' of '+nb));title='Steady '+(eq==='row'?'row':'ride')}
+    used=sum(c);segs=segs.concat(c)}
   else if(eq==='row'){let c,f;
-    if(wd===1){f=alt?FM.row[3]:FM.row[2];c=cardio('row',f,lv,main);title=f[0]}
+    if(wd===1){f=alt?FM.row[3]:FM.row[2];c=cardio('row',f,lv,main);const g=main-sum(c);if(g>=45)c.push(S(N[0],g,'hard',HC.row,'Final push'));title=f[0]}
     else if(wd===3){
       if(alt){f=FM.row[0];c=cardio('row',f,lv,main);title=f[0]}
       else{c=[];let u=0,j=1;const st=Math.round(240*(lv<0?.85:1));
@@ -476,14 +480,14 @@ function build(d,m,salt){
     segs=segs.concat(c);used=sum(c);title=f[0]}
   const rem=T0-wu-used-cd;
   segs.push(S(cool,cd+rem,'cool',cool==='Stretch'?'Hips, hamstrings, chest, shoulders':'Slow it down, let your heart rate drop'));
-  return{id:DN[wd],title:DN[wd]+' · '+title+' · '+m+' min',gear,eq,segs,note,lv}}
+  return{id:DN[wd],title:DN[wd]+' · '+title+' · '+m+' min work',gear,eq,segs,note,lv}}
 function regen(){const k=dk(sel);DAYS.length=0;DAYS.push(build(sel,mins,(T.shuf||{})[k]||0));day=0;setDay(0)}
 buildDays=function(){const d=$('days'),k=dk(sel);d.className='dn';
-  d.innerHTML='<div class="dr"><button id="dp" aria-label="Previous day">‹</button><div id="dl"></div><button id="dx" aria-label="Next day">›</button></div><div class="mr">'+[30,45].map(m=>`<button data-m="${m}" aria-pressed="${m===mins}">${m} min</button>`).join('')+`<button id="sh">Shuffle</button></div>`;
+  d.innerHTML='<div class="dr"><button id="dp" aria-label="Previous day">‹</button><div id="dl"></div><button id="dx" aria-label="Next day">›</button></div><div class="mr">'+[30,45].map(m=>`<button data-m="${m}" aria-pressed="${m===mins}">${m} min</button>`).join('')+`${[2,4].includes(sel.getDay())?'<button id="tt">Machine: '+(T.set.tt==='row'?'Rower':'Bike')+'</button>':''}<button id="sh">Shuffle</button></div>`;
   $('dl').textContent=sel.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})+(k===dk(new Date())?' (today)':'');
   $('dp').onclick=()=>{sel.setDate(sel.getDate()-1);regen()};$('dx').onclick=()=>{sel.setDate(sel.getDate()+1);regen()};
   d.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mins=+b.dataset.m;T.set.mins=mins;save();regen()});
-  $('sh').onclick=()=>{T.shuf=T.shuf||{};T.shuf[k]=(T.shuf[k]||0)+1;save();regen()};
+  $('sh').onclick=()=>{T.shuf=T.shuf||{};T.shuf[k]=(T.shuf[k]||0)+1;save();regen()};if($('tt'))$('tt').onclick=()=>{T.set.tt=T.set.tt==='row'?'bike':'row';save();regen()};
 };
 function mergeT(r){T.days=Object.assign({},T.days,r.days||{});const un=(a,b)=>{const m={};[...(a||[]),...(b||[])].forEach(x=>m[x[0]]=x);return Object.values(m).sort((p,q)=>p[0]<q[0]?-1:1)};T.weights=un(T.weights,r.weights);T.waist=un(T.waist,r.waist);T.set=Object.assign({},T.set,r.set||{})}
 function refresh(){mins=[30,45].includes(T.set.mins)?T.set.mins:45;if(!running)regen()}
