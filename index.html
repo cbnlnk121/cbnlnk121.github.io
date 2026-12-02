@@ -372,7 +372,7 @@ function meta(i){const s=segs()[i],n=s.n;
   for(const[r,k]of LK)if(r.test(n))return L[k];
   const eq=/row|sprint/i.test(n)?'row':/ride|spin|bike|min hard/i.test(n)?'bike':/walk|incline/i.test(n)?'tread':DAYS[day].eq;
   const c=CD[eq][/sprint/i.test(n)?'sprint':s.t]||CD[eq].easy;
-  return{fig:eq,t:c[0],n:c[1],pos:CP[eq],v:CV[eq]}}
+  return{fig:eq,t:s.target||c[0],n:s.cadence||c[1],pos:CP[eq],v:CV[eq]}}
 const mt=i=>{const s=segs()[i];return s.m||(s.m=meta(i))};
 function posAt(k,t,T){const p=PO[k],n=p.length,u=(t/T)%1;let i,v;
   if(n==2){const f=k==='row'?.38:.5;i=u<f?0:1;v=u<f?u/f:(u-f)/(1-f)}else{const x=u*n;i=Math.floor(x);v=x-i}
@@ -491,7 +491,17 @@ function build(m,mode,selectedEq){
   }else if(weekDay===0){
     let left=work,round=0;while(left>=120){round++;segs.push(S(N[0],60,'hard',eq==='row'?'Drive with the legs, then lean and pull.':'Strong seated effort; keep your cadence smooth.','Interval '+round),S(N[1],60,'easy','Ease off and recover your breathing.','Interval '+round));left-=120}
     if(left>0)segs.push(S(N[1],left,'easy','Ease off and recover your breathing.','Recovery'));title='60/60 intervals';
-  }else if(weekDay<=3){
+  }else if(weekDay===2){
+    const stages=[[300,18,20,'steady'],[240,20,22,'steady'],[180,22,24,'steady'],[120,24,26,'hard'],[60,18,20,'easy']];
+    const repeats=m===30?2:3;
+    for(let r=1;r<=repeats;r++)for(const[duration,low,high,type]of stages){
+      const target=low+'–'+high+' SPM';
+      const cue=type==='easy'?'Easy recovery at '+target+'. Let your breathing settle.':'Hold '+target+(type==='hard'?'. Strong, controlled surge.':'. Build your cadence smoothly.');
+      const seg=S((type==='hard'?'Hard row · ':'Row · ')+target,duration,type,cue,'Block '+r+' of '+repeats);
+      seg.target=target;seg.cadence=(low+high)/2;segs.push(seg);
+    }
+    title='Rowing cadence pyramid';
+  }else if(weekDay===1||weekDay===3){
     let left=work,round=0;while(left>=300){round++;segs.push(S(N[0],60,'hard','Build a strong one-minute surge without sprinting.','Surge '+round),S(N[3],240,'steady',steadyCue,'Steady '+round));left-=300}
     if(left>0)segs.push(S(N[3],left,'steady',steadyCue,'Steady finish'));title='1-minute surges with 4-minute steady recoveries';
   }else{
@@ -518,6 +528,7 @@ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.ser
 </script>
 </body>
 </html>
+
 
 
 
