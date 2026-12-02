@@ -155,27 +155,49 @@ a.lnk{border:1px solid var(--line);background:var(--panel);color:var(--text);bor
 @media (max-height:560px) and (min-width:560px){.views button{flex:0 0 auto;padding:6px 12px}}
 @media (max-height:420px) and (min-width:520px){.views{gap:4px;flex-wrap:nowrap}.views button{padding:5px 9px;font-size:12px}.days{padding-right:230px;flex-wrap:wrap}#dl{font-size:12px}}
 /* Compact landscape layout for a folded phone's upper display */
-@media (orientation:landscape) and (max-height:560px){
-  html,body{height:100%;min-height:100svh}
+@media (max-height:560px) and (min-width:520px){
+  html,body{height:100%;min-height:100dvh}
   body{overflow:hidden}
-  main{position:relative;width:100%;max-width:none;height:100svh;min-height:0;margin:0;padding:4px max(8px,env(safe-area-inset-right)) 4px max(8px,env(safe-area-inset-left))}
+  main{position:relative;width:100%;max-width:none;height:100dvh;min-height:0;margin:0;padding:4px max(8px,env(safe-area-inset-right)) 4px max(8px,env(safe-area-inset-left))}
   .views{position:absolute;top:max(4px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));z-index:10;margin:0;gap:4px}
   .views button{padding:5px 9px;font-size:12px}
-  .train{height:calc(100svh - 8px);display:grid;grid-template-columns:minmax(132px,28vw) minmax(130px,.8fr) minmax(0,1.2fr);gap:4px 10px;align-items:start}
+  .train{height:calc(100dvh - 8px);display:grid;grid-template-columns:minmax(132px,28vw) minmax(130px,.8fr) minmax(0,1.2fr);gap:4px 10px;align-items:start}
   .colA,.colB{display:contents}
   .days{grid-column:1/4;grid-row:1;display:flex!important;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:6px;padding-right:76px}
   .days .mr{flex-wrap:nowrap;gap:4px;margin:0}
   .days .mr button{min-height:32px;padding:5px 7px;font-size:12px}
   h1,.gear,.stat,.tot{display:none}
-  .stage{grid-column:1;grid-row:2/5;--w:clamp(112px,min(26vw,calc(100svh - 132px)),200px);width:var(--w);margin:0 auto;align-self:center}
+  .stage{grid-column:1;grid-row:2/5;--w:clamp(112px,min(26vw,calc(100dvh - 132px)),200px);width:var(--w);margin:0 auto;align-self:center}
   .time{font-size:calc(var(--w)*.3)}.phase{font-size:calc(var(--w)*.1)}.round{display:none}
   .cue{grid-column:2;grid-row:2;margin:0;min-height:0;font-size:13px;text-align:left;align-self:end}
   .next{grid-column:2;grid-row:3;margin:0;text-align:left;font-size:12px}
   .ctl{grid-column:2;grid-row:4;position:static;align-self:start;justify-content:flex-start;padding:0;gap:8px;background:none}
   .ctl button{width:40px;height:40px}.ctl .go{width:54px;height:54px}.ctl button svg{width:20px;height:20px}.ctl .go svg{width:28px;height:28px}
-  .coach{grid-column:3;grid-row:2/5;margin:0;padding:5px 8px;overflow-y:auto;max-height:calc(100svh - 54px)}
+  .coach{grid-column:3;grid-row:2/5;margin:0;padding:5px 8px;overflow-y:auto;max-height:calc(100dvh - 54px)}
   .coach svg{height:clamp(44px,17svh,82px)}.tgt{font-size:14px;margin:2px 0}.coach p{font-size:11px;line-height:1.2;margin:2px 0}.coach p.say{font-size:12px}
   .tl{grid-column:1/4;grid-row:5;margin:2px 0 0;height:12px}
+}/* Responsive selectors for unfolded foldables and resizable split-screen windows */
+@media (min-width:560px){
+  .days .mr.compact{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:8px}
+  .days .mr.compact button{min-width:0;overflow:hidden;text-overflow:ellipsis}
+}
+@media (max-width:559px){
+  .days .mr.compact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:6px}
+  .days .mr.compact button{min-width:0;min-height:42px;padding:8px 6px;white-space:normal;line-height:1.15}
+}
+@media (max-height:560px) and (max-width:519px){
+  body{overflow:auto}
+  main{height:auto;min-height:100dvh;max-width:100%;padding:4px max(8px,env(safe-area-inset-right)) 12px max(8px,env(safe-area-inset-left))}
+  .views{position:static;justify-content:flex-end;margin:0 0 4px}
+  .train{height:auto;display:flex;flex-direction:column;gap:4px}
+  .colA,.colB{display:block;min-width:0}
+  .days{display:block;gap:0}
+  h1,.gear{display:none}
+  .stage{width:min(44vw,34dvh,220px);margin:6px auto}
+  .ctl{position:static;padding:4px 0;gap:10px;background:none}
+  .coach{margin:6px 0 0;padding:8px 10px}
+  .coach svg{height:76px}
+  .tl{margin:8px 0 5px;height:16px}
 }</style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0e1a21">
@@ -521,13 +543,14 @@ d.innerHTML='<div class="mr compact"><button data-toggle="day" aria-label="Worko
   d.querySelector('[data-toggle="mode"]').onclick=()=>{mode=mode==='hiit'?'steady':'hiit';T.set.mode=mode;save();regen()};
 };
 function mergeT(r){T.days=Object.assign({},T.days,r.days||{});const un=(a,b)=>{const m={};[...(a||[]),...(b||[])].forEach(x=>m[x[0]]=x);return Object.values(m).sort((p,q)=>p[0]<q[0]?-1:1)};T.weights=un(T.weights,r.weights);T.waist=un(T.waist,r.waist);T.set=Object.assign({},T.set,r.set||{})}
-function refresh(){mins=[30,45].includes(T.set.mins)?T.set.mins:45;equipment=['bike','row'].includes(T.set.equipment)?T.set.equipment:'bike';weekDay=Number.isInteger(T.set.weekDay)&&T.set.weekDay>=0&&T.set.weekDay<7?T.set.weekDay:(new Date().getDay()+6)%7;mode=['hiit','steady'].includes(T.set.mode)?T.set.mode:DEFAULT_MODE[weekDay];if(!running)regen()}
+function refresh(){mins=[30,45].includes(T.set.mins)?T.set.mins:45;equipment=['bike','row'].includes(T.set.equipment)?T.set.equipment:'bike';weekDay=(new Date().getDay()+6)%7;mode=DEFAULT_MODE[weekDay];if(!running)regen()}
 initT();paintHud();
 regen();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
 </body>
 </html>
+
 
 
 
