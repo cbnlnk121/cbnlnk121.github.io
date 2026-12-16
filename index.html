@@ -514,7 +514,7 @@ function build(m,mode,selectedEq){
     let left=work,round=0;while(left>=120){round++;segs.push(S(N[0],60,'hard',eq==='row'?'Drive with the legs, then lean and pull.':'Strong seated effort; keep your cadence smooth.','Interval '+round),S(N[1],60,'easy','Ease off and recover your breathing.','Interval '+round));left-=120}
     if(left>0)segs.push(S(N[1],left,'easy','Ease off and recover your breathing.','Recovery'));title='60/60 intervals';
   }else if(weekDay===2){
-    const stages=[[300,18,20,'steady'],[240,20,22,'steady'],[180,22,24,'steady'],[120,24,26,'hard'],[60,18,20,'easy']];
+    const stages=[[300,18,20,'steady'],[240,20,22,'steady'],[180,22,24,'steady'],[120,24,26,'hard'],[60,26,28,'hard']];
     const repeats=m===30?2:3;
     for(let r=1;r<=repeats;r++)for(const[duration,low,high,type]of stages){
       const target=low+'–'+high+' SPM';
@@ -550,6 +550,7 @@ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.ser
 </script>
 </body>
 </html>
+
 
 
 
